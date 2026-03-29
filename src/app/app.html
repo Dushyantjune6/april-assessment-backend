@@ -1,0 +1,26 @@
+<div class="app-container">
+  <header class="app-header">
+    <div class="header-content">
+      <h1>OPD Management System</h1>
+      <nav class="nav-menu">
+        <a routerLink="/patients" routerLinkActive="active" class="nav-link">
+          Patients
+        </a>
+        <a routerLink="/appointments" routerLinkActive="active" class="nav-link">
+          Appointments
+        </a>
+        <a routerLink="/consultations" routerLinkActive="active" class="nav-link">
+          Consultations
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <router-outlet />
+  </main>
+
+  <footer class="app-footer">
+    <p>&copy; 2024 OPD Management System. All rights reserved.</p>
+  </footer>
+</div>

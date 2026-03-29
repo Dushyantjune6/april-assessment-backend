@@ -1,0 +1,125 @@
+<div class="container">
+  <h2>Patient Management</h2>
+
+  <!-- Search Bar -->
+  <div class="search-section">
+    <input
+      type="text"
+      [(ngModel)]="searchTerm"
+      (keyup.enter)="searchPatients()"
+      placeholder="Search by name or phone"
+      class="search-input"
+    />
+    <button (click)="searchPatients()" class="btn btn-search">Search</button>
+    <button (click)="loadPatients()" class="btn btn-secondary">Clear</button>
+    <button (click)="toggleForm()" class="btn btn-primary">
+      {{ showForm ? 'Cancel' : 'Add New Patient' }}
+    </button>
+  </div>
+
+  <!-- Patient Form -->
+  <div *ngIf="showForm" class="form-section">
+    <h3>{{ isEditMode ? 'Edit Patient' : 'Register New Patient' }}</h3>
+    <form (ngSubmit)="savePatient()">
+      <div class="form-group">
+        <label for="name">Name *</label>
+        <input 
+          type="text" 
+          id="name" 
+          [(ngModel)]="patient.name" 
+          name="name" 
+          required
+          class="form-control"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="gender">Gender *</label>
+        <select 
+          id="gender" 
+          [(ngModel)]="patient.gender" 
+          name="gender" 
+          required
+          class="form-control"
+        >
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="age">Age *</label>
+        <input 
+          type="number" 
+          id="age" 
+          [(ngModel)]="patient.age" 
+          name="age" 
+          required
+          min="0"
+          class="form-control"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Phone Number *</label>
+        <input 
+          type="tel" 
+          id="phone" 
+          [(ngModel)]="patient.phone" 
+          name="phone" 
+          required
+          pattern="[0-9]{10}"
+          placeholder="10 digit number"
+          class="form-control"
+        />
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+          {{ isEditMode ? 'Update' : 'Register' }}
+        </button>
+        <button type="button" (click)="toggleForm()" class="btn btn-secondary">
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Patient List -->
+  <div class="table-section">
+    <h3>Patient List</h3>
+    <table class="patient-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Gender</th>
+          <th>Age</th>
+          <th>Phone</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let patient of patients">
+          <td>{{ patient.id }}</td>
+          <td>{{ patient.name }}</td>
+          <td>{{ patient.gender }}</td>
+          <td>{{ patient.age }}</td>
+          <td>{{ patient.phone }}</td>
+          <td>
+            <button (click)="editPatient(patient)" class="btn btn-sm btn-edit">
+              Edit
+            </button>
+            <button (click)="deletePatient(patient.id)" class="btn btn-sm btn-delete">
+              Delete
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="patients.length === 0">
+          <td colspan="6" class="no-data">No patients found</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

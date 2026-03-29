@@ -1,0 +1,146 @@
+<div class="container">
+  <h2>Consultation Management</h2>
+
+  <!-- Action Buttons -->
+  <div class="action-section">
+    <button (click)="toggleForm()" class="btn btn-primary">
+      {{ showForm ? 'Cancel' : 'Add New Consultation' }}
+    </button>
+    <button 
+      *ngIf="selectedPatientId" 
+      (click)="clearPatientFilter()" 
+      class="btn btn-secondary"
+    >
+      Clear Filter
+    </button>
+  </div>
+
+  <!-- Consultation Form -->
+  <div *ngIf="showForm" class="form-section">
+    <h3>{{ isEditMode ? 'Edit Consultation' : 'Add New Consultation' }}</h3>
+    <form (ngSubmit)="saveConsultation()">
+      <div class="form-group">
+        <label for="appointment">Appointment *</label>
+        <select 
+          id="appointment" 
+          [(ngModel)]="consultation.appointmentId" 
+          name="appointment" 
+          required
+          class="form-control"
+          [disabled]="isEditMode"
+        >
+          <option value="0" disabled>Select Completed Appointment</option>
+          <option *ngFor="let appointment of appointments" [value]="appointment.id">
+            {{ getAppointmentDisplay(appointment) }}
+          </option>
+        </select>
+        <small class="form-text">Only completed appointments are shown</small>
+      </div>
+
+      <div class="form-group">
+        <label for="bloodPressure">Blood Pressure</label>
+        <input 
+          type="text" 
+          id="bloodPressure" 
+          [(ngModel)]="consultation.bloodPressure" 
+          name="bloodPressure" 
+          placeholder="e.g., 120/80"
+          class="form-control"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="temperature">Temperature (°F)</label>
+        <input 
+          type="number" 
+          id="temperature" 
+          [(ngModel)]="consultation.temperature" 
+          name="temperature" 
+          step="0.1"
+          placeholder="e.g., 98.6"
+          class="form-control"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="notes">Doctor's Notes</label>
+        <textarea 
+          id="notes" 
+          [(ngModel)]="consultation.notes" 
+          name="notes" 
+          rows="4"
+          placeholder="Enter consultation notes, diagnosis, prescriptions, etc."
+          class="form-control"
+        ></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+          {{ isEditMode ? 'Update' : 'Save' }}
+        </button>
+        <button type="button" (click)="toggleForm()" class="btn btn-secondary">
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Consultation List -->
+  <div class="table-section">
+    <h3>
+      {{ selectedPatientId ? 'Patient Consultations' : 'All Consultations' }}
+    </h3>
+    <div class="consultation-list">
+      <div 
+        *ngFor="let consultation of getFilteredConsultations()" 
+        class="consultation-card"
+      >
+        <div class="card-header">
+          <div class="patient-info">
+            <h4>{{ consultation.appointment.patient.name }}</h4>
+            <p class="patient-details">
+              Age: {{ consultation.appointment.patient.age }} | 
+              Gender: {{ consultation.appointment.patient.gender }} | 
+              Phone: {{ consultation.appointment.patient.phone }}
+            </p>
+          </div>
+          <div class="card-actions">
+            <button (click)="editConsultation(consultation)" class="btn btn-sm btn-edit">
+              Edit
+            </button>
+            <button (click)="deleteConsultation(consultation.id)" class="btn btn-sm btn-delete">
+              Delete
+            </button>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="info-row">
+            <span class="label">Doctor:</span>
+            <span class="value">{{ consultation.appointment.doctor.name }} ({{ consultation.appointment.doctor.specialization }})</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Appointment Date:</span>
+            <span class="value">{{ formatDateTime(consultation.appointment.appointmentTime) }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Blood Pressure:</span>
+            <span class="value">{{ consultation.bloodPressure || 'Not recorded' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Temperature:</span>
+            <span class="value">{{ consultation.temperature ? consultation.temperature + '°F' : 'Not recorded' }}</span>
+          </div>
+          <div class="info-row notes-section">
+            <span class="label">Notes:</span>
+            <span class="value">{{ consultation.notes || 'No notes' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="getFilteredConsultations().length === 0" class="no-data">
+        No consultations found
+      </div>
+    </div>
+  </div>
+</div>

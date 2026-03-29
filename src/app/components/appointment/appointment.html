@@ -1,0 +1,165 @@
+<div class="container">
+  <h2>Appointment Management</h2>
+
+  <!-- Action Buttons -->
+  <div class="action-section">
+    <button (click)="toggleForm()" class="btn btn-primary">
+      {{ showForm ? 'Cancel' : 'Book New Appointment' }}
+    </button>
+  </div>
+
+  <!-- Appointment Form -->
+  <div *ngIf="showForm" class="form-section">
+    <h3>{{ isEditMode ? 'Edit Appointment' : 'Book New Appointment' }}</h3>
+    <form (ngSubmit)="saveAppointment()">
+      <div class="form-group">
+        <label for="patient">Patient *</label>
+        <select 
+          id="patient" 
+          [(ngModel)]="appointment.patientId" 
+          name="patient" 
+          required
+          class="form-control"
+        >
+          <option value="0" disabled>Select Patient</option>
+          <option *ngFor="let patient of patients" [value]="patient.id">
+            {{ patient.name }} ({{ patient.phone }})
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="doctor">Doctor *</label>
+        <select 
+          id="doctor" 
+          [(ngModel)]="appointment.doctorId" 
+          name="doctor" 
+          required
+          class="form-control"
+        >
+          <option value="0" disabled>Select Doctor</option>
+          <option *ngFor="let doctor of doctors" [value]="doctor.id">
+            {{ doctor.name }} - {{ doctor.specialization }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="appointmentTime">Appointment Date & Time *</label>
+        <input 
+          type="datetime-local" 
+          id="appointmentTime" 
+          [(ngModel)]="appointment.appointmentTime" 
+          name="appointmentTime" 
+          required
+          class="form-control"
+        />
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+          {{ isEditMode ? 'Update' : 'Book' }}
+        </button>
+        <button type="button" (click)="toggleForm()" class="btn btn-secondary">
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Today's Appointments -->
+  <div class="table-section">
+    <h3>Today's Appointments</h3>
+    <table class="appointment-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Patient</th>
+          <th>Doctor</th>
+          <th>Time</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let appointment of getTodayAppointments()">
+          <td>{{ appointment.id }}</td>
+          <td>{{ appointment.patient.name }}</td>
+          <td>{{ appointment.doctor.name }}</td>
+          <td>{{ formatDateTime(appointment.appointmentTime) }}</td>
+          <td>
+            <span [class]="appointment.completed ? 'status-completed' : 'status-pending'">
+              {{ appointment.completed ? 'Completed' : 'Pending' }}
+            </span>
+          </td>
+          <td>
+            <button 
+              *ngIf="!appointment.completed"
+              (click)="markAsCompleted(appointment.id)" 
+              class="btn btn-sm btn-success"
+            >
+              Complete
+            </button>
+            <button (click)="editAppointment(appointment)" class="btn btn-sm btn-edit">
+              Edit
+            </button>
+            <button (click)="deleteAppointment(appointment.id)" class="btn btn-sm btn-delete">
+              Delete
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="getTodayAppointments().length === 0">
+          <td colspan="6" class="no-data">No appointments for today</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- All Appointments -->
+  <div class="table-section">
+    <h3>All Appointments</h3>
+    <table class="appointment-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Patient</th>
+          <th>Doctor</th>
+          <th>Time</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let appointment of appointments">
+          <td>{{ appointment.id }}</td>
+          <td>{{ appointment.patient.name }}</td>
+          <td>{{ appointment.doctor.name }}</td>
+          <td>{{ formatDateTime(appointment.appointmentTime) }}</td>
+          <td>
+            <span [class]="appointment.completed ? 'status-completed' : 'status-pending'">
+              {{ appointment.completed ? 'Completed' : 'Pending' }}
+            </span>
+          </td>
+          <td>
+            <button 
+              *ngIf="!appointment.completed"
+              (click)="markAsCompleted(appointment.id)" 
+              class="btn btn-sm btn-success"
+            >
+              Complete
+            </button>
+            <button (click)="editAppointment(appointment)" class="btn btn-sm btn-edit">
+              Edit
+            </button>
+            <button (click)="deleteAppointment(appointment.id)" class="btn btn-sm btn-delete">
+              Delete
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="appointments.length === 0">
+          <td colspan="6" class="no-data">No appointments found</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
